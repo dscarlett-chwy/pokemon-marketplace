@@ -17,7 +17,7 @@ import { CardGridSkeleton } from "./Skeletons";
 
 const linkStyle = "font-medium text-accent underline decoration-accent/30 underline-offset-4 hover:decoration-accent";
 
-export function CollectorView({ user }: { user: User | null }) {
+export function CollectorView({ user, completedTrades }: { user: User | null; completedTrades: number }) {
   const hydrated = useHydrated();
   const router = useRouter();
   const me = useMarketplace((s) => s.currentUserId);
@@ -73,23 +73,39 @@ export function CollectorView({ user }: { user: User | null }) {
 
   return (
     <div className="space-y-12">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-display font-bold">{isMe ? "Your profile" : user.name}</h1>
-          <p className="mt-3 text-lg text-ink-soft">
-            {isMe ? `${user.name}, ` : ""}@{user.handle}
-          </p>
-          {isMe && (
-            <p className="mt-1 text-ink-soft">
-              This is what other collectors see.{" "}
-              <Link href="/profile" className={linkStyle}>
-                Edit your profile
-              </Link>
-            </p>
-          )}
+      <header className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex items-center gap-4 sm:gap-5">
+            <span
+              aria-hidden
+              className="font-display grid size-16 shrink-0 place-items-center rounded-full bg-accent-tint text-2xl font-bold text-accent-deep sm:size-20 sm:text-3xl"
+            >
+              {user.name.slice(0, 1).toUpperCase()}
+            </span>
+            <div>
+              <h1 className="font-display text-display font-bold">{isMe ? "Your profile" : user.name}</h1>
+              <p className="mt-1 text-lg text-ink-soft">
+                {isMe ? `${user.name}, ` : ""}@{user.handle}
+              </p>
+            </div>
+          </div>
+          <CopyLinkButton path={path} />
         </div>
-        <CopyLinkButton path={path} />
-      </div>
+        <dl className="tabular flex flex-wrap gap-x-10 gap-y-4 border-y border-rule py-5">
+          <ProfileStat label="For sale" value={forSale.length} />
+          {me && <ProfileStat label="Open to trade" value={open.length} />}
+          <ProfileStat label={completedTrades === 1 ? "Trade completed" : "Trades completed"} value={completedTrades} />
+        </dl>
+      </header>
+
+      {isMe && (
+        <p className="-mt-6 text-ink-soft">
+          This is what other collectors see.{" "}
+          <Link href="/profile" className={linkStyle}>
+            Edit your profile
+          </Link>
+        </p>
+      )}
 
       {me && !isMe && (
         <section aria-labelledby="trade-heading" className="max-w-2xl scroll-mt-24 rounded-3xl border border-rule bg-surface p-5 shadow-panel sm:p-7">
@@ -200,6 +216,15 @@ export function CollectorView({ user }: { user: User | null }) {
           </ul>
         )}
       </section>
+    </div>
+  );
+}
+
+function ProfileStat({ label, value }: { label: string; value: number }) {
+  return (
+    <div>
+      <dt className="text-sm text-ink-soft">{label}</dt>
+      <dd className="mt-0.5 text-3xl font-bold tracking-[-0.03em]">{value}</dd>
     </div>
   );
 }

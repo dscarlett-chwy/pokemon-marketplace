@@ -272,6 +272,16 @@ export async function userByHandle(handle: string): Promise<User | null> {
   return row ? { id: row.id, name: row.name, handle: row.handle } : null;
 }
 
+/** Trades the collector has finished, for their public profile. Visitors can't see the offers themselves. */
+export async function completedTradeCount(userId: string): Promise<number> {
+  const sql = await getDb();
+  const [{ count }] = await sql<{ count: number }[]>`
+    SELECT COUNT(*)::int AS count FROM offers
+    WHERE status = 'accepted' AND trade->>'status' = 'complete' AND (buyer_id = ${userId} OR seller_id = ${userId})
+  `;
+  return count;
+}
+
 /** `handleSeed` is what the new handle is made from, like a username or display name. */
 export async function addUser(userId: string, name: string, handleSeed: string) {
   await transaction(async (tx) => {
