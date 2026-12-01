@@ -6,7 +6,7 @@ import { useMarketplace } from "@/store/marketplace";
 
 export function AccountMenu() {
   const { isLoaded, isSignedIn } = useAuth();
-  const name = useMarketplace((s) => (s.currentUserId ? s.users[s.currentUserId]?.name : undefined));
+  const user = useMarketplace((s) => (s.currentUserId ? s.users[s.currentUserId] : undefined));
 
   if (!isLoaded) return <div aria-hidden className="skeleton h-9 w-20 rounded-full" />;
 
@@ -25,10 +25,13 @@ export function AccountMenu() {
 
   return (
     <div className="flex items-center gap-3">
-      {name && (
-        <Link href="/profile" className="hidden rounded-full px-2 py-1 text-sm font-medium text-ink-soft hover:bg-ink/5 hover:text-ink sm:inline">
-          {name}
-          <span className="sr-only">, edit your profile</span>
+      {user && (
+        <Link
+          href={user.handle ? `/u/${user.handle}` : "/profile"}
+          className="hidden rounded-full px-2 py-1 text-sm font-medium text-ink-soft hover:bg-ink/5 hover:text-ink sm:inline"
+        >
+          {user.name}
+          <span className="sr-only">, your profile</span>
         </Link>
       )}
       <UserButton />

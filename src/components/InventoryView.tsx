@@ -46,7 +46,7 @@ export function InventoryView() {
             Other collectors can ask for cards marked open to trade in their offers. Switch a card off to keep it out of offers.
           </p>
           <Link
-            href="/profile"
+            href={user.handle ? `/u/${user.handle}` : "/profile"}
             className="mt-1 inline-block text-sm font-medium text-accent underline decoration-accent/30 underline-offset-4 hover:decoration-accent"
           >
             Your profile
